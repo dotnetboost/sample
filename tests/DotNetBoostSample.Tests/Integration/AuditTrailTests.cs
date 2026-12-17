@@ -266,6 +266,60 @@ public abstract class AuditTrailTests(SampleApp app)
     }
 
     /// <summary>
+    /// A group's first save is recorded against its defaults, not against nothing.
+    ///
+    /// <para>Until Settings <c>1.0.0-preview.4</c> a property with no stored row was reported as
+    /// changing from <c>null</c>, so the trail read <c>PageSize: — → 17</c> although every reader
+    /// had been seeing 12. The library now hands <see cref="SettingGroupAuditParticipant"/> the
+    /// default as the old value, leaves out a property saved at its default, and raises nothing at
+    /// all for a first save of defaults only. Cleared first, so the group has no rows and the save
+    /// really is a first one.</para>
+    /// </summary>
+    [RequiresDockerFact]
+    public async Task A_settings_groups_first_save_starts_from_its_defaults()
+    {
+        var client = app.Client.AsActor();
+
+        try
+        {
+            await ClearCatalogSettingsAsync();
+            var afterClear = (await GroupTrail(client)).Count;
+
+            // Only the page size moves; the symbol is saved at its default.
+            await app.WithScopeAsync(services => services.GetRequiredService<ISettingManager>()
+                .For<CatalogSettings>()
+                .SetAsync(new CatalogSettings { PageSize = 17, CurrencySymbol = "$" }));
+
+            var trail = await GroupTrail(client);
+            Assert.Equal(afterClear + 1, trail.Count);
+
+            var change = Assert.Single(Changes(trail[0]));
+            Assert.Equal("PageSize", change.Key);
+            Assert.Equal(("12", "17"), (change.Value.Str("oldValue"), change.Value.Str("newValue")));
+
+            // A first save of nothing but defaults is not an edit, and leaves no entry.
+            await ClearCatalogSettingsAsync();
+            var afterSecondClear = (await GroupTrail(client)).Count;
+
+            await app.WithScopeAsync(services => services.GetRequiredService<ISettingManager>()
+                .For<CatalogSettings>()
+                .SetAsync(new CatalogSettings()));
+
+            Assert.Equal(afterSecondClear, (await GroupTrail(client)).Count);
+        }
+        finally
+        {
+            await app.ResetCatalogSettingsAsync();
+        }
+    }
+
+    /// <summary>Deletes the catalogue group's rows, so its next save is a first one.</summary>
+    private Task ClearCatalogSettingsAsync() =>
+        app.WithScopeAsync(services => services.GetRequiredService<ISettingManager>()
+            .For<CatalogSettings>()
+            .ClearAsync());
+
+    /// <summary>
     /// A settings group's entry commits in the caller's own save, on the caller's own context.
     ///
     /// <para><see cref="SettingGroupAuditParticipant"/> runs inside the settings write, before the

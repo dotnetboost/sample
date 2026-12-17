@@ -15,18 +15,21 @@
        three, for a fix of its own (IgnoreEntity<T>(), below); Settings and MultiLingual then
        moved to preview.3 for fixes this sample's composition turned up, and Auditing followed
        for its own side of them. Media stayed on preview.2 until it too reached preview.3, for
-       the write participants this sample's media audit trail is built on. Four independently versioned
+       the write participants this sample's media audit trail is built on. Settings, MultiLingual and
+       Auditing then reached preview.4 together, for serving a second copy of each over HTTP; this
+       sample uses none of that, and takes them for Settings' better first-save diff. Media had no
+       preview.4 and stays on preview.3. Four independently versioned
        libraries are four release cadences, which is the other half of what "no shared kernel"
        means.
        ────────────────────────────────────────────────────────────────────────── -->
   <ItemGroup Label="DotNetBoost — Settings">
-    <PackageVersion Include="DotNetBoost.Settings.Core" Version="1.0.0-preview.3" />
-    <PackageVersion Include="DotNetBoost.Settings.EntityFrameworkCore" Version="1.0.0-preview.3" />
-    <PackageVersion Include="DotNetBoost.Settings.API" Version="1.0.0-preview.3" />
+    <PackageVersion Include="DotNetBoost.Settings.Core" Version="1.0.0-preview.4" />
+    <PackageVersion Include="DotNetBoost.Settings.EntityFrameworkCore" Version="1.0.0-preview.4" />
+    <PackageVersion Include="DotNetBoost.Settings.API" Version="1.0.0-preview.4" />
     <!-- Server-side rules for the settings groups, and the source of the constraints the
          schema endpoint publishes — so the dashboard's generated form reads them rather than
          hardcoding a range it guessed at. -->
-    <PackageVersion Include="DotNetBoost.Settings.FluentValidation" Version="1.0.0-preview.3" />
+    <PackageVersion Include="DotNetBoost.Settings.FluentValidation" Version="1.0.0-preview.4" />
   </ItemGroup>
 
   <ItemGroup Label="DotNetBoost — Media">
@@ -37,27 +40,27 @@
   </ItemGroup>
 
   <ItemGroup Label="DotNetBoost — MultiLingual">
-    <PackageVersion Include="DotNetBoost.MultiLingual.Core" Version="1.0.0-preview.3" />
-    <PackageVersion Include="DotNetBoost.MultiLingual.EntityFrameworkCore" Version="1.0.0-preview.3" />
-    <PackageVersion Include="DotNetBoost.MultiLingual.API" Version="1.0.0-preview.3" />
+    <PackageVersion Include="DotNetBoost.MultiLingual.Core" Version="1.0.0-preview.4" />
+    <PackageVersion Include="DotNetBoost.MultiLingual.EntityFrameworkCore" Version="1.0.0-preview.4" />
+    <PackageVersion Include="DotNetBoost.MultiLingual.API" Version="1.0.0-preview.4" />
     <!-- IStringLocalizer over Resources/*.json, answering in the language the CONTENT is served
          in. Still one library's family, so the independence tests are unaffected. -->
-    <PackageVersion Include="DotNetBoost.MultiLingual.Localization" Version="1.0.0-preview.3" />
+    <PackageVersion Include="DotNetBoost.MultiLingual.Localization" Version="1.0.0-preview.4" />
   </ItemGroup>
 
   <ItemGroup Label="DotNetBoost — Auditing">
     <!-- Who changed what, when, and from what to what. The engine plus the attributes; nothing
          here is referenced by the other three, and nothing here references them. -->
-    <PackageVersion Include="DotNetBoost.Auditing.Core" Version="1.0.0-preview.3" />
+    <PackageVersion Include="DotNetBoost.Auditing.Core" Version="1.0.0-preview.4" />
     <!-- The SaveChangesInterceptor that reads the change tracker, the EF Core store, and the two
          tables. It asks for the same EF Core versions pinned below — 8.0.30 and 10.0.11 — so
          adding it moved nothing in the persistence block. -->
-    <PackageVersion Include="DotNetBoost.Auditing.EntityFrameworkCore" Version="1.0.0-preview.3" />
+    <PackageVersion Include="DotNetBoost.Auditing.EntityFrameworkCore" Version="1.0.0-preview.4" />
     <!-- The /api/audit endpoints, and the HttpContext-backed actor accessor that records who made
          each change. Not here: DotNetBoost.Auditing.Dapper and .MongoDb, which are the other two
          stores the library ships — this application keeps the trail in the PostgreSQL it already
          has, in the DbContext it already has, which is what buys the transaction guarantee. -->
-    <PackageVersion Include="DotNetBoost.Auditing.API" Version="1.0.0-preview.3" />
+    <PackageVersion Include="DotNetBoost.Auditing.API" Version="1.0.0-preview.4" />
   </ItemGroup>
 
   <!-- ──────────────────────────────────────────────────────────────────────────

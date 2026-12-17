@@ -501,6 +501,12 @@ type — does not drop it, and `[AuditIgnore]` and `[AuditRedact]` on a group's 
 `[Sensitive]` property is marked redacted, so the trail does not read "changed from nothing to
 nothing".
 
+**A group's first save starts from its defaults.** Since Settings `1.0.0-preview.4`, a property with
+no stored row is reported as changing from its default, so a first save of the catalogue's page size
+reads `PageSize: 12 → 17`, not `— → 17`. A property saved at its default is left out, and a first save
+of nothing but defaults records no entry at all. The participant did not change for this; the
+library hands it a better diff. `AuditTrailTests` pins it.
+
 **It commits with the change.** In the request's scope, Settings' EF Core store, Auditing's EF Core
 store and the participant all resolve the same `AppDbContext`, so `IAuditManager.RecordAsync` tracks
 the entry on the very context the settings store is about to save. The participant enlists the
@@ -633,7 +639,7 @@ as `""` where the default mode answers `null`, because the column is a non-nulla
 
 `dotnet test` boots the sample twice, in two hosts against two schemas.
 
-**The whole integration suite runs in both modes**: sixty-five tests against each, the same
+**The whole integration suite runs in both modes**: sixty-six tests against each, the same
 assertions, unchanged — and between them they call **every one of the API's 48 published routes**.
 `OpenApiShapeTests` asserts that inventory by name, so a route added by this application or a new
 library version fails the suite rather than going uncalled.
@@ -727,10 +733,10 @@ abstract class holds the assertions and two sealed subclasses bind it to each fi
 - **`SchemaUpgradeTests`** — a database from the HiLo builds, of either kind, gets identity keys
   back, counting past its existing rows.
 - **`BaseLanguageTests`** — what only base-language mode can be asked.
-  Sixteen tests, beside the sixty-five the suite runs in each mode.
+  Sixteen tests, beside the sixty-six the suite runs in each mode.
 
 **Without a container runtime these skip rather than fail** — `dotnet test` still runs the 30 fast
-tests and reports the other 148 as skipped, with the reason.
+tests and reports the other 150 as skipped, with the reason.
 
 ### And the dashboard's own
 
