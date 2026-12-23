@@ -1,3 +1,4 @@
+using DotNetBoostSample.Application.Abstractions.Cqrs;
 using DotNetBoostSample.Infrastructure.Persistence;
 using DotNetBoost.Media.Core.Interfaces;
 using DotNetBoost.Media.Core.Models;
@@ -226,6 +227,7 @@ public class SampleApp : IAsyncLifetime
     private static void UseTestHooks(IWebHostBuilder builder)
     {
         builder.UseSetting("Auditing:OnLostAtomicity", "Throw");
+        WriteWatch.Start();
 
         builder.ConfigureTestServices(services =>
         {
@@ -234,6 +236,9 @@ public class SampleApp : IAsyncLifetime
 
             services.AddScoped<MediaWriteSabotage>();
             services.AddScoped<IMediaWriteParticipant>(sp => sp.GetRequiredService<MediaWriteSabotage>());
+
+            // A query that writes fails the test that sent it.
+            services.AddScoped(typeof(IPipelineBehavior<,>), typeof(QueriesOnlyRead<,>));
         });
     }
 
