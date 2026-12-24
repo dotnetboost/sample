@@ -122,6 +122,11 @@
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="13.6.5" />
+    <!-- Not used by name. Aspire.Hosting 13.6.5 asks for YamlDotNet 18.1.0, the subject of
+         GHSA-r5w3-c3gf-w53h (high), and here a newer Aspire is not the answer: 17.0.2 asks for the
+         same one. So the AppHost references the patched version directly. Drop both lines once
+         Aspire asks for 18.1.2 or later. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup Label="Aspire — service defaults and integrations">

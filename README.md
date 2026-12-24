@@ -736,7 +736,7 @@ abstract class holds the assertions and two sealed subclasses bind it to each fi
   Sixteen tests, beside the sixty-six the suite runs in each mode.
 
 **Without a container runtime these skip rather than fail** — `dotnet test` still runs the 30 fast
-tests and reports the other 150 as skipped, with the reason.
+tests and reports the other 151 as skipped, with the reason.
 
 ### And the dashboard's own
 
@@ -837,6 +837,10 @@ repository would hide it. The cost: `IAppDbContext` hands out `IQueryable` and i
 v13.0 to RPL-1.5 or commercial, and a repository arguing for four MIT libraries with no shared kernel
 should not take that on to dispatch eleven handlers. The shape is MediatR's, so swapping back is a
 change of `using`s and one registration.
+
+An `IQuery` changes nothing, so a behavior could cache one or send it to a replica. The integration
+tests hold every query to that: in each host they boot, `QueriesOnlyRead` throws when EF Core sends a
+write while a query is being answered.
 
 ### What a refusal is
 
