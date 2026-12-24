@@ -22,6 +22,8 @@
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <!-- Runs the Nuxt dashboard in clients/dashboard as an orchestrated resource. -->
     <PackageReference Include="Aspire.Hosting.JavaScript" />
+    <!-- A security fix for a package Aspire brings in. Directory.Packages.props says why. -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
